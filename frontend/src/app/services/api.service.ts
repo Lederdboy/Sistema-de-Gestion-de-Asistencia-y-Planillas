@@ -12,12 +12,13 @@ import {
   createTareoCompleto,
   calcularPlanillaTrabajador
 } from '../data/mock-data';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
-  private readonly baseUrl = '/api/v1';
+  private readonly baseUrl = environment.apiUrl;
 
   // Reactividad global compartida
   empresas = signal<Empresa[]>(EMPRESAS);
