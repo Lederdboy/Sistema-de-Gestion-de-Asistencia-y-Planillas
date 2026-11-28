@@ -1,106 +1,231 @@
-#  Sistema de Gestión de Asistencia y Planillas (Enterprise SaaS)
+# Sistema de Gestión de Asistencia y Planillas (Enterprise SaaS)
 
-Plataforma corporativa multiempresa para la administración centralizada de personal, control operativo de asistencia (tareo diario), programación de turnos y cálculo de pre-planilla mensual.
+![Angular](https://img.shields.io/badge/Angular-22.2-DD0031?style=for-the-badge&logo=angular&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-2.7.18-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Security-JWT_%2B_BCrypt-000000?style=for-the-badge&logo=springsecurity&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![SQL Server](https://img.shields.io/badge/SQL_Server-2008%2B_%2F_H2-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)
 
----
-
-##  1. Lineamientos de Diseño e Identidad Visual (Para Dev 1 - UI/UX)
-
-La interfaz debe replicar la experiencia de un **SaaS Enterprise B2B**: limpia, densa en datos, minimalista y sobre fondo blanco.
-
-### 1.1. Paleta de Colores Corporativa
-* **Fondo Principal (App Background):** `#FFFFFF` (Blanco puro) y `#F8FAFC` (Slate 50 para fondos secundarios y tarjetas).
-* **Bordes y Divisores:** `#E2E8F0` / `#EDF2F7` (Bordes delgados de 1px, sutiles).
-* **Tipografía Empresarial:** 
-  * Fuente: Inter, Public Sans o Roboto (`font-sans`).
-  * Títulos: `#0F172A` (Slate 900) con peso semi-bold (`font-semibold`).
-  * Textos secundarios / Labels: `#64748B` (Slate 500) en tamaño `text-xs` o `text-sm`.
-* **Colores de Acento y Acciones:**
-  * **Primary (Acción principal):** Azul empresarial `#2563EB` (Botones "Calcular planilla", "Guardar").
-  * **Success (Operativo / Completado):** Verde esmeralda `#16A34A` / `#22C55E` (Botones Excel, estado 100%).
-  * **Warning (En proceso / Pendientes):** Ámbar `#D97706` / `#F59E0B`.
-  * **Danger (Cierre / Crítico):** Rojo corporativo `#DC2626` / `#991B1B` (Botón "Cerrar planilla", estados críticos).
-
-### 1.2. Estados de Carga: Animación Skeleton (Obligatorio)
-* **Queda prohibido el uso de Spinners o Loaders circulares de pantalla completa.**
-* Toda tabla, tarjeta de métrica (KPI Card) o formulario debe implementar **Skeleton Loaders** parpadeantes (`animate-pulse`) con fondo gris neutro (`bg-slate-200`) mientras se resuelven las llamadas a la API REST.
-
-### 1.3. Componentes Clave de la Interfaz
-1. **Sidebar Izquierdo Fijo:** Iconos de módulos en gris tenue (`#64748B`), estado activo en azul con contenedor redondeado (`bg-blue-50 text-blue-600`), y perfil de usuario con avatar en la parte inferior.
-2. **Top Bar:** Breadcrumbs de navegación, selector de fecha actual, botón de refresco asíncrono y timestamp de última actualización.
-3. **Barra de Métricas (KPI Cards):** Tarjetas blancas con borde tenue, icono circular temático a la izquierda, cifra principal en grande y etiqueta de estado descriptiva.
-4. **Filtros Operativos:** Inputs y Selects compactos (`h-9` o `h-10`) alineados horizontalmente (Empresa, Sede, Periodo/Mes, Búsqueda predictiva por DNI o Nombre).
-5. **Matriz de Tareo (Grilla de Asistencia):**
-   * Tabla densa con scroll horizontal independiente.
-   * Cabecera agrupada: Días del mes (marcando en rojo/naranja fines de semana) y columnas resumen a la derecha (D, N, M, T, F, DL, etc.).
-   * Badges de asistencia tipo píldora (`rounded-md text-xs font-bold`) con códigos de color unificados:
-     * `D` (Día trabajado): Verde claro (`bg-emerald-100 text-emerald-700`).
-     * `N` (Noche): Azul/Índigo suave (`bg-indigo-100 text-indigo-700`).
-     * `F` (Falta): Rojo claro (`bg-rose-100 text-rose-700`).
-     * `DL` (Descanso Ley): Celeste (`bg-sky-100 text-sky-700`).
-     * `V` (Vacaciones): Naranja suave (`bg-amber-100 text-amber-700`).
+> **Plataforma corporativa multiempresa** para la administración centralizada de personal, control operativo de asistencia (**tareo diario**), gestión de vacaciones y cálculo automatizado de **planilla mensual** bajo normativa laboral peruana (AFP/ONP, EsSalud 9%, Asignación Familiar Ley 25129 y exportación de boletas PDF/Excel/TXT bancario).
 
 ---
 
-##  2. Arquitectura de Negocio y Backend (Para Dev 2 - API REST)
+## 1. Presentación del Proyecto
 
-El backend expone endpoints REST construidos en **Spring Boot** consumidos por la SPA en React y persistidos en **SQL Server 2008**.
+### 1.1. Propósito y Alcance
+El sistema digitaliza de extremo a extremo el ciclo operativo de Recursos Humanos y Nómina, eliminando hojas de cálculo manuales y reduciendo errores de liquidación mediante una arquitectura desacoplada **SPA (Angular 22) + API REST segura (Spring Boot 2.7.18 + JWT)**.
 
-### 2.1. Endpoints Base Requeridos
+### 1.2. Módulos Principales
+| Módulo | Funcionalidades Clave |
+| :--- | :--- |
+| **Autenticación y Seguridad** | Inicio de sesión con JWT (`Bearer`), cifrado `BCryptPasswordEncoder`, sesiones `STATELESS`, control de acceso por roles (`ADMIN`, `RRHH`, `SUPERVISOR`), `CanActivateFn` (`authGuard`) e interceptor HTTP global (`jwtInterceptor`). |
+| **Dashboard Ejecutivo** | Indicadores KPI en tiempo real (colaboradores activos, asistencia consolidada, monto neto proyectado y alertas operativas). |
+| **Gestión de Personal** | Directorio paginado con búsqueda predictiva por DNI/nombre/cargo, filtros por sede/estado, ficha detallada y registro con `ReactiveFormsModule` + validación estricta de DNI (8 dígitos). |
+| **Tareo Diario (Asistencia)** | Matriz mensual interactiva por sede con códigos estandarizados (`D` Día, `N` Noche, `F` Falta, `DL` Descanso Ley, `V` Vacaciones) y actualización en línea. |
+| **Motor de Planillas** | Cálculo transaccional (`@Transactional`), descuentos por faltas, aportes previsionales (AFP/ONP), EsSalud, cierre de periodo, boletas de pago en PDF y exportación bancaria/CSV. |
+| **Vacaciones y Reportes** | Control de periodos vacacionales, reportes gerenciales y exportación a Excel (`xlsx`) y PDF (`jspdf`). |
 
-#### A. Módulo de Personal y Sedes
-* `GET /api/v1/trabajadores?empresaId=&sedeId=&search=` (Lista paginada de colaboradores con DNI, nombres y cargo).
-* `GET /api/v1/sedes` (Catálogo de sedes y clientes operativos).
+### 1.3. Stack Tecnológico
+| Capa | Tecnologías |
+| :--- | :--- |
+| **Frontend** | Angular 22 (Standalone Components, Signals, `ReactiveFormsModule`, `HttpInterceptorFn`), TypeScript, Tailwind CSS 4, `jspdf`, `xlsx`. |
+| **Backend** | Java 17, Spring Boot 2.7.18, Spring Web, Spring Data JPA (Hibernate), Spring Security + JJWT (`0.9.1`), Bean Validation, Lombok. |
+| **Base de Datos** | Microsoft SQL Server 2008+ (producción) y H2 en memoria con modo compatibilidad `MSSQLServer` (desarrollo rápido). |
+| **Testing** | JUnit 5, Mockito, MockMvc (Backend) y Vitest / Angular CLI Build (Frontend). |
 
-#### B. Módulo de Asistencia (Tareo Diario)
-* `GET /api/v1/asistencia/matriz?mes={MM}&anio={YYYY}&sedeId={ID}` (Retorna la matriz completa de días del mes con el código de turno asignado por colaborador).
-* `PUT /api/v1/asistencia/marcacion` (Actualiza o justifica el estado de asistencia de un colaborador en un día específico).
+### 1.4. Estructura del Repositorio
+```text
+Sistema-de-Gestion-de-Asistencia-y-Planillas-Angular/
+├── frontend/                  # Aplicación SPA principal en Angular 22 + Tailwind CSS
+│   └── src/app/
+│       ├── components/        # Layout (Sidebar, Topbar, Toast) y Vistas (Dashboard, Personal, Tareo, Planilla...)
+│       ├── guards/            # auth.guard.ts (CanActivateFn)
+│       ├── interceptors/      # jwt.interceptor.ts (Authorization: Bearer + manejo de errores HTTP)
+│       ├── models/            # Interfaces TypeScript del dominio
+│       └── services/          # ApiService, AuthService, PdfService, ExcelService, ToastService
+├── backend/                   # API REST en Spring Boot 2.7.18 + Spring Security + JWT
+│   └── src/
+│       ├── main/java/com/sistema/planillas/
+│       │   ├── config/        # SecurityConfig, WebConfig (CORS), RequestLoggingInterceptor
+│       │   ├── security/      # JwtUtil, JwtAuthenticationFilter
+│       │   ├── controller/    # AuthController, TrabajadorController, AsistenciaController, PlanillaController...
+│       │   ├── service/       # Lógica de negocio @Transactional y motor de planillas
+│       │   ├── repository/    # Spring Data JPA + consultas JPQL (@Query)
+│       │   ├── entity/        # Entidades JPA (@ManyToOne / @OneToMany)
+│       │   ├── dto/           # DTOs de entrada/salida y validaciones
+│       │   └── exception/     # GlobalExceptionHandler y excepciones de negocio
+│       └── test/              # Pruebas unitarias JUnit 5 + Mockito
+├── database/
+│   └── scripts/               # 01_DDL_Tablas_SQLServer2008.sql y 02_DML_Parametros_Globales.sql
+└── docs/
+    ├── arquitectura/          # Diagramas UML y modelo de arquitectura multicapa
+    └── bizagi/                # Diagramas BPMN AS-IS y TO-BE
+```
 
-#### C. Módulo de Planilla
-* `GET /api/v1/planilla/resumen?periodo={YYYYMM}` (Métricas de la barra superior: total trabajadores, calculados, pendientes, total neto).
-* `POST /api/v1/planilla/calcular` (Dispara el motor de liquidación sobre el tareo consolidado).
-* `POST /api/v1/planilla/cerrar` (Bloquea el periodo contra modificaciones operativas).
-
-### 2.2. Consideraciones de Base de Datos (SQL Server 2008)
-* No utilizar paginación con `OFFSET / FETCH NEXT`. El repositorio debe implementar consultas basadas en `ROW_NUMBER() OVER (...)` o el dialecto formal `SQLServer2008Dialect`.
-* Todas las transacciones de cálculo masivo deben estar protegidas con `@Transactional(rollbackFor = Exception.class)`.
+### 1.5. Documentación Visual y Diagramas
+- **Arquitectura Multicapa:** [docs/arquitectura/modelo-arquitectura.png](docs/arquitectura/modelo-arquitectura.png)
+- **Diagrama de Clases Multicapa:** [docs/arquitectura/diagrama_de_clases_multicapa_uml.png](docs/arquitectura/diagrama_de_clases_multicapa_uml.png)
+- **Casos de Uso UML:** [docs/arquitectura/diagrama_casos_de_uso_uml.png](docs/arquitectura/diagrama_casos_de_uso_uml.png)
+- **Proceso BPMN TO-BE:** [docs/bizagi/02_BPMN_TO-BE_Proceso_Automatizado_Nomini.png](docs/bizagi/02_BPMN_TO-BE_Proceso_Automatizado_Nomini.png)
 
 ---
 
-##  3. Flujo de Trabajo Gitflow (Reglas de Desarrollo)
+## 2. Guía Detallada de Inicio (Paso a Paso)
 
-Todos los desarrolladores deben respetar las ramas y la política de integración:
+### 2.1. Prerrequisitos
+Asegúrate de contar con las siguientes herramientas instaladas:
 
-* **Rama base:** `develop` (Toda rama nace y muere hacia `develop`).
-* **Dev 1 (Frontend):**
+| Herramienta | Versión recomendada | Verificación rápida |
+| :--- | :--- | :--- |
+| **Java JDK** | 17 | `java -version` |
+| **Apache Maven** | 3.8+ | `mvn -version` |
+| **Node.js & npm** | Node 20+ / npm 10+ | `node -v && npm -v` |
+| **SQL Server** *(opcional)* | 2008 o superior | Solo si usas el perfil de producción |
+
+---
+
+### 2.2. Paso 1 — Clonar el repositorio
+```bash
+git clone <URL_DEL_REPOSITORIO>
+cd Sistema-de-Gestion-de-Asistencia-y-Planillas-Angular
+```
+
+---
+
+### 2.3. Paso 2 — Iniciar el Backend (Spring Boot)
+
+El backend corre por defecto en **`http://localhost:8080`**. Puedes iniciarlo en **Modo Desarrollo Rápido (H2)** sin instalar base de datos, o conectado a **SQL Server**.
+
+#### Opción A: Inicio Rápido en Desarrollo (Base de Datos H2 en memoria — Recomendado para pruebas)
+```bash
+cd backend
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+- **API disponible en:** `http://localhost:8080`
+- **Consola H2 disponible en:** `http://localhost:8080/h2-console`
+  - **JDBC URL:** `jdbc:h2:mem:SistemaPlanillasDB`
+  - **Usuario:** `sa` | **Contraseña:** *(vacío)*
+
+#### Opción B: Inicio con SQL Server 2008+ (Producción / Integración)
+1. Ejecuta los scripts de base de datos en SQL Server Management Studio en orden:
+   - `database/scripts/01_DDL_Tablas_SQLServer2008.sql`
+   - `database/scripts/02_DML_Parametros_Globales.sql`
+2. Configura tus credenciales locales (sin subirlas a Git) creando el archivo `backend/src/main/resources/application-local.properties` *(ignorado en `.gitignore`)*:
+   ```properties
+   spring.datasource.url=jdbc:sqlserver://localhost:1433;databaseName=SistemaPlanillasDB;encrypt=false;trustServerCertificate=true
+   spring.datasource.username=TU_USUARIO
+   spring.datasource.password=TU_PASSWORD
+   ```
+   *(Alternativamente, puedes exportar las variables de entorno `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD`.)*
+3. Levanta el servidor:
+   ```bash
+   cd backend
+   mvn spring-boot:run
+   ```
+
+---
+
+### 2.4. Paso 3 — Iniciar el Frontend (Angular 22)
+
+Abre una **nueva terminal** en la raíz del proyecto:
+```bash
+cd frontend
+npm install
+npm start
+```
+- **Aplicación web disponible en:** `http://localhost:4200`
+- **Compilación de producción:**
   ```bash
-  git checkout develop
-  git pull origin develop
-  git checkout -b feature/ui
-  # Trabaja en /frontend
-  # Push a origin feature/ui y apertura de PR hacia develop
+  npm run build
   ```
 
 ---
 
-##  4. Configuración Segura de Base de Datos (Para Desarrolladores)
+### 2.5. Paso 4 — Credenciales de Acceso y Pruebas JWT (Postman / Frontend)
 
-Por motivos de seguridad, las credenciales reales del servidor de base de datos **no están incluidas en el repositorio**.
+El backend incluye usuarios de prueba cifrados con **BCrypt** listos para autenticar en `POST /api/v1/auth/login`:
 
-Para conectar la aplicación con la base de datos SQL Server, sigue cualquiera de estas dos opciones:
+| Usuario | Contraseña | Rol | Permisos en la API |
+| :--- | :--- | :--- | :--- |
+| `admin` | `admin123` | `ADMIN` | Acceso total (`/empresas`, `/sedes`, `/trabajadores`, `/planilla`, `/asistencia`, `/dashboard`) |
+| `rrhh` | `rrhh123` | `RRHH` | `/trabajadores`, `/planilla`, `/asistencia`, `/dashboard` (`403` en `/empresas` y `/sedes`) |
+| `supervisor` | `super123` | `SUPERVISOR` | `/asistencia`, `/dashboard` (`403` en `/planilla`, `/trabajadores` y `/empresas`) |
 
-### Opción A: Archivo `application-local.properties` (Recomendada)
-1. Ve a la carpeta `backend/src/main/resources/`.
-2. Crea un archivo llamado `application-local.properties` (este archivo está ignorado por Git y nunca se subirá).
-3. Pega la configuración con las credenciales que te proporcionará el administrador:
-   ```properties
-   spring.datasource.url=jdbc:sqlserver://IP_DEL_SERVIDOR:1433;databaseName=SistemaPlanillasDB;encrypt=false;trustServerCertificate=true
-   spring.datasource.username=TU_USUARIO
-   spring.datasource.password=TU_PASSWORD
+#### Ejemplo rápido de prueba en Postman / cURL
+1. **Obtener token JWT (`200 OK`):**
+   ```bash
+   curl -X POST http://localhost:8080/api/v1/auth/login \
+     -H "Content-Type: application/json" \
+     -d '{"username":"admin","password":"admin123"}'
    ```
+2. **Consumir un endpoint protegido con token (`200 OK`):**
+   ```bash
+   curl -X GET "http://localhost:8080/api/v1/planilla/resumen?periodo=202609" \
+     -H "Authorization: Bearer <TU_TOKEN_JWT>"
+   ```
+3. **Validar seguridad sin token (`401 Unauthorized`) o con rol insuficiente (`403 Forbidden`):**
+   - Sin cabecera `Authorization` → retorna `401 Unauthorized`.
+   - Con token de `supervisor` sobre `/api/v1/planilla/resumen` → retorna `403 Forbidden`.
 
-### Opción B: Variables de Entorno
-Puedes exportar las siguientes variables en tu sistema o IDE:
-* `SPRING_DATASOURCE_URL`
-* `SPRING_DATASOURCE_USERNAME`
-* `SPRING_DATASOURCE_PASSWORD`
+---
+
+## 3. Endpoints Principales de la API REST
+
+| Módulo | Método | Endpoint | Acceso | Descripción |
+| :--- | :---: | :--- | :--- | :--- |
+| **Auth** | `POST` | `/api/v1/auth/login` | Público | Autentica credenciales y devuelve JWT + rol |
+| **Personal** | `GET` | `/api/v1/trabajadores?empresaId=&sedeId=&search=&page=0&size=10` | `ADMIN`, `RRHH` | Lista paginada y filtrada de colaboradores |
+| **Personal** | `POST` | `/api/v1/trabajadores` | `ADMIN`, `RRHH` | Registra un nuevo trabajador |
+| **Personal** | `PUT` | `/api/v1/trabajadores/{id}` | `ADMIN`, `RRHH` | Actualiza datos del trabajador |
+| **Sedes / Empresas** | `GET` | `/api/v1/sedes` · `/api/v1/empresas` | `ADMIN` | Catálogo corporativo de empresas y sedes |
+| **Asistencia** | `GET` | `/api/v1/asistencia/matriz?mes={MM}&anio={YYYY}&sedeId={ID}` | `ADMIN`, `RRHH`, `SUPERVISOR` | Matriz mensual de tareo por sede |
+| **Asistencia** | `PUT` | `/api/v1/asistencia/marcacion` | `ADMIN`, `RRHH`, `SUPERVISOR` | Registra o actualiza marcación diaria |
+| **Planilla** | `GET` | `/api/v1/planilla/resumen?periodo={YYYYMM}` | `ADMIN`, `RRHH` | KPIs consolidados del periodo |
+| **Planilla** | `POST` | `/api/v1/planilla/calcular` | `ADMIN`, `RRHH` | Ejecuta el motor transaccional de liquidación |
+| **Planilla** | `POST` | `/api/v1/planilla/cerrar` | `ADMIN`, `RRHH` | Cierra y bloquea el periodo |
+| **Exportación** | `GET` | `/api/v1/planilla/exportar/csv?periodo={YYYYMM}` | `ADMIN`, `RRHH` | Descarga consolidado CSV / archivo bancario (`/bancario`) |
+
+---
+
+## 4. Pruebas Automatizadas
+
+### Backend (JUnit 5 + Mockito + MockMvc)
+```bash
+cd backend
+mvn test
+```
+Ejecuta las suites `PlanillaServiceTest`, `TrabajadorServiceTest` y `TrabajadorControllerTest`.
+
+### Frontend (Compilación y Tests)
+```bash
+cd frontend
+npm run build
+npm test
+```
+
+---
+
+## 5. Lineamientos de Diseño UI/UX (SaaS Enterprise)
+
+- **Paleta Corporativa:** Fondo `#FFFFFF` / `#F8FAFC` (Slate 50), bordes `#E2E8F0`, acción primaria `#2563EB`, éxito `#16A34A`, alerta `#D97706`, crítico `#DC2626`.
+- **Estados de Carga:** Uso de **Skeleton Loaders** (`animate-pulse bg-slate-200`) evitando spinners de pantalla completa.
+- **Códigos de Asistencia en Matriz:**
+  - `D` (Día trabajado): `bg-emerald-100 text-emerald-700`
+  - `N` (Noche): `bg-indigo-100 text-indigo-700`
+  - `F` (Falta): `bg-rose-100 text-rose-700`
+  - `DL` (Descanso Ley): `bg-sky-100 text-sky-700`
+  - `V` (Vacaciones): `bg-amber-100 text-amber-700`
+
+---
+
+## 6. Flujo de Trabajo Gitflow
+
+- **Rama principal de integración:** `develop` (toda rama `feature/*` nace y se integra mediante Pull Request hacia `develop`).
+```bash
+git checkout develop
+git pull origin develop
+git checkout -b feature/<nombre-del-modulo>
+# Desarrollo, pruebas y commits semánticos
+git push -u origin feature/<nombre-del-modulo>
+```

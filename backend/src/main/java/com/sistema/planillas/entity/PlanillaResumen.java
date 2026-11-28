@@ -1,13 +1,18 @@
 package com.sistema.planillas.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "planillas_resumen", 
@@ -57,4 +62,11 @@ public class PlanillaResumen {
 
     @Column(name = "usuario_cierre", length = 50)
     private String usuarioCierre;
+
+    @Builder.Default
+    @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @OneToMany(mappedBy = "planillaResumen", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PlanillaDetalle> detalles = new ArrayList<>();
 }

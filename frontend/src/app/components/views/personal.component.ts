@@ -1,6 +1,6 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { ToastService } from '../../services/toast.service';
 import { Trabajador } from '../../models/trabajador.model';
@@ -9,7 +9,7 @@ import { SEDES, AFPS } from '../../data/mock-data';
 @Component({
   selector: 'app-personal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   template: `
     <div class="space-y-4">
       <!-- Header -->
@@ -241,30 +241,40 @@ import { SEDES, AFPS } from '../../data/mock-data';
               </button>
             </div>
 
-            <form (ngSubmit)="handleCreateWorker()" class="space-y-3.5">
+            <form [formGroup]="workerForm" (ngSubmit)="handleCreateWorker()" class="space-y-3.5" novalidate>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">DNI *</label>
                   <input
                     type="text"
                     maxlength="8"
-                    required
-                    [(ngModel)]="form.dni"
-                    name="dni"
+                    formControlName="dni"
                     placeholder="8 dígitos"
-                    class="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    class="w-full h-9 px-3 text-xs border rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    [ngClass]="isFieldInvalid('dni') ? 'border-red-400 bg-red-50/40' : 'border-slate-200'"
                   />
+                  @if (isFieldInvalid('dni')) {
+                    <p class="mt-1 text-[11px] text-red-600">
+                      @if (workerForm.get('dni')?.errors?.['required']) {
+                        El DNI es obligatorio.
+                      } @else if (workerForm.get('dni')?.errors?.['pattern']) {
+                        El DNI debe contener exactamente 8 dígitos numéricos.
+                      }
+                    </p>
+                  }
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Nombres *</label>
                   <input
                     type="text"
-                    required
-                    [(ngModel)]="form.nombres"
-                    name="nombres"
+                    formControlName="nombres"
                     placeholder="Ej. Juan Carlos"
-                    class="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    class="w-full h-9 px-3 text-xs border rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    [ngClass]="isFieldInvalid('nombres') ? 'border-red-400 bg-red-50/40' : 'border-slate-200'"
                   />
+                  @if (isFieldInvalid('nombres')) {
+                    <p class="mt-1 text-[11px] text-red-600">Ingresa los nombres (mín. 2 caracteres).</p>
+                  }
                 </div>
               </div>
 
@@ -273,19 +283,20 @@ import { SEDES, AFPS } from '../../data/mock-data';
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Apellido Paterno *</label>
                   <input
                     type="text"
-                    required
-                    [(ngModel)]="form.apellidoPaterno"
-                    name="apellidoPaterno"
+                    formControlName="apellidoPaterno"
                     placeholder="Ej. Pérez"
-                    class="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    class="w-full h-9 px-3 text-xs border rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    [ngClass]="isFieldInvalid('apellidoPaterno') ? 'border-red-400 bg-red-50/40' : 'border-slate-200'"
                   />
+                  @if (isFieldInvalid('apellidoPaterno')) {
+                    <p class="mt-1 text-[11px] text-red-600">El apellido paterno es obligatorio.</p>
+                  }
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Apellido Materno</label>
                   <input
                     type="text"
-                    [(ngModel)]="form.apellidoMaterno"
-                    name="apellidoMaterno"
+                    formControlName="apellidoMaterno"
                     placeholder="Ej. Gómez"
                     class="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-none"
                   />
@@ -297,24 +308,28 @@ import { SEDES, AFPS } from '../../data/mock-data';
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Cargo *</label>
                   <input
                     type="text"
-                    required
-                    [(ngModel)]="form.cargo"
-                    name="cargo"
+                    formControlName="cargo"
                     placeholder="Ej. Operario de Planta"
-                    class="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    class="w-full h-9 px-3 text-xs border rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    [ngClass]="isFieldInvalid('cargo') ? 'border-red-400 bg-red-50/40' : 'border-slate-200'"
                   />
+                  @if (isFieldInvalid('cargo')) {
+                    <p class="mt-1 text-[11px] text-red-600">El cargo es obligatorio.</p>
+                  }
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Sueldo Básico (S/) *</label>
                   <input
                     type="number"
                     step="0.01"
-                    required
-                    [(ngModel)]="form.sueldoBase"
-                    name="sueldoBase"
+                    formControlName="sueldoBase"
                     placeholder="1500.00"
-                    class="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    class="w-full h-9 px-3 text-xs border rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    [ngClass]="isFieldInvalid('sueldoBase') ? 'border-red-400 bg-red-50/40' : 'border-slate-200'"
                   />
+                  @if (isFieldInvalid('sueldoBase')) {
+                    <p class="mt-1 text-[11px] text-red-600">Debe ser mayor o igual a S/ 1,025.00 (RMV).</p>
+                  }
                 </div>
               </div>
 
@@ -322,8 +337,7 @@ import { SEDES, AFPS } from '../../data/mock-data';
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Sede *</label>
                   <select
-                    [(ngModel)]="form.sedeId"
-                    name="sedeId"
+                    formControlName="sedeId"
                     class="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                   >
                     @for (s of sedes; track s.id) {
@@ -334,8 +348,7 @@ import { SEDES, AFPS } from '../../data/mock-data';
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Sistema de Pensión *</label>
                   <select
-                    [(ngModel)]="form.afp"
-                    name="afp"
+                    formControlName="afp"
                     class="w-full h-9 px-3 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                   >
                     @for (a of afps; track a.id) {
@@ -349,8 +362,7 @@ import { SEDES, AFPS } from '../../data/mock-data';
                 <input
                   type="checkbox"
                   id="asigFam"
-                  [(ngModel)]="form.asigFamiliar"
-                  name="asigFamiliar"
+                  formControlName="asigFamiliar"
                   class="rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
                 />
                 <label for="asigFam" class="text-xs text-slate-700 cursor-pointer">
@@ -361,7 +373,7 @@ import { SEDES, AFPS } from '../../data/mock-data';
               <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                 <button
                   type="button"
-                  (click)="showNewModal.set(false)"
+                  (click)="closeNewModal()"
                   class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
                 >
                   Cancelar
@@ -383,6 +395,7 @@ import { SEDES, AFPS } from '../../data/mock-data';
 export class PersonalComponent {
   apiService = inject(ApiService);
   toastService = inject(ToastService);
+  private fb = inject(FormBuilder);
 
   sedes = SEDES;
   afps = AFPS;
@@ -394,19 +407,45 @@ export class PersonalComponent {
   showNewModal = signal<boolean>(false);
   selectedWorker = signal<Trabajador | null>(null);
 
-  form = {
-    dni: '',
-    nombres: '',
-    apellidoPaterno: '',
-    apellidoMaterno: '',
-    cargo: '',
-    empresaId: '1',
-    sedeId: '1',
-    sueldoBase: 1500,
-    afp: 'integra',
-    asigFamiliar: true,
-    regimen: 'D.L. 728',
-  };
+  workerForm: FormGroup = this.fb.group({
+    dni: ['', [Validators.required, Validators.pattern(/^\d{8}$/), Validators.minLength(8), Validators.maxLength(8)]],
+    nombres: ['', [Validators.required, Validators.minLength(2)]],
+    apellidoPaterno: ['', [Validators.required, Validators.minLength(2)]],
+    apellidoMaterno: [''],
+    cargo: ['', [Validators.required, Validators.minLength(2)]],
+    empresaId: ['1', Validators.required],
+    sedeId: ['1', Validators.required],
+    sueldoBase: [1500, [Validators.required, Validators.min(1025)]],
+    afp: ['integra', Validators.required],
+    asigFamiliar: [true],
+    regimen: ['D.L. 728', Validators.required],
+  });
+
+  isFieldInvalid(field: string): boolean {
+    const control = this.workerForm.get(field);
+    return !!(control && control.invalid && (control.dirty || control.touched));
+  }
+
+  closeNewModal() {
+    this.showNewModal.set(false);
+    this.resetWorkerForm();
+  }
+
+  private resetWorkerForm() {
+    this.workerForm.reset({
+      dni: '',
+      nombres: '',
+      apellidoPaterno: '',
+      apellidoMaterno: '',
+      cargo: '',
+      empresaId: '1',
+      sedeId: '1',
+      sueldoBase: 1500,
+      afp: 'integra',
+      asigFamiliar: true,
+      regimen: 'D.L. 728',
+    });
+  }
 
   filteredWorkers = computed(() => {
     const s = this.search.toLowerCase();
@@ -433,45 +472,34 @@ export class PersonalComponent {
   }
 
   async handleCreateWorker() {
-    if (!this.form.dni || !this.form.nombres || !this.form.apellidoPaterno || !this.form.cargo || !this.form.sueldoBase) {
-      this.toastService.show('Por favor completa todos los campos requeridos.', 'error');
+    if (this.workerForm.invalid) {
+      this.workerForm.markAllAsTouched();
+      this.toastService.show('Por favor corrige los campos inválidos (verifica el DNI de 8 dígitos).', 'error');
       return;
     }
 
-    const apMaterno = this.form.apellidoMaterno.trim() || this.form.apellidoPaterno.trim();
-    const fullName = `${this.form.nombres.trim()} ${this.form.apellidoPaterno.trim()} ${apMaterno}`.trim();
+    const v = this.workerForm.getRawValue();
+    const apMaterno = (v.apellidoMaterno || '').trim() || v.apellidoPaterno.trim();
+    const fullName = `${v.nombres.trim()} ${v.apellidoPaterno.trim()} ${apMaterno}`.trim();
 
     const data: Partial<Trabajador> = {
-      dni: this.form.dni.trim(),
+      dni: v.dni.trim(),
       nombre: fullName,
-      cargo: this.form.cargo.trim(),
-      empresaId: this.form.empresaId,
-      sedeId: this.form.sedeId,
-      sueldoBase: Number(this.form.sueldoBase),
-      afp: this.form.afp,
-      asigFamiliar: this.form.asigFamiliar,
-      regimen: this.form.regimen,
-      email: `${this.form.nombres.toLowerCase().replace(/\s+/g, '.')}@empresa.com`,
+      cargo: v.cargo.trim(),
+      empresaId: v.empresaId,
+      sedeId: v.sedeId,
+      sueldoBase: Number(v.sueldoBase),
+      afp: v.afp,
+      asigFamiliar: v.asigFamiliar,
+      regimen: v.regimen,
+      email: `${v.nombres.toLowerCase().replace(/\s+/g, '.')}@empresa.com`,
       telefono: '999 888 777'
     };
 
     const res = await this.apiService.crearTrabajador(data);
     if (res) {
-      this.showNewModal.set(false);
+      this.closeNewModal();
       this.toastService.show(`Colaborador ${res.nombre} registrado con éxito.`, 'success');
-      this.form = {
-        dni: '',
-        nombres: '',
-        apellidoPaterno: '',
-        apellidoMaterno: '',
-        cargo: '',
-        empresaId: '1',
-        sedeId: '1',
-        sueldoBase: 1500,
-        afp: 'integra',
-        asigFamiliar: true,
-        regimen: 'D.L. 728',
-      };
     }
   }
 }
